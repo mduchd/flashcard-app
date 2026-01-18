@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlipLab - Lật thẻ. Nhớ sâu.</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Link CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- CONTAINER CHÍNH -->
+    <div id="app">
+        
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 id="logo-link" style="cursor: pointer;">FlipLab</h1>
+                </div>
+                <div class="header-search">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-box" class="search-input" placeholder="Tìm kiếm bộ thẻ...">
+                </div>
+                <div class="user-info">
+                    <!-- Streak Badge -->
+                    <div class="quick-stat-item streak-stat" id="streak-badge">
+                        <div class="streak-display">
+                            <span class="fire-emoji">🔥</span>
+                            <span class="stat-number streak-number" id="streak-count">0</span>
+                        </div>
+                        <span class="stat-label">Ngày liên tục</span>
+                    </div>
+                    
+                    <!-- Avatar và dropdown -->
+                    <div class="user-avatar-container">
+                        <div id="user-avatar" class="user-avatar">U</div>
+                        <div id="user-dropdown" class="user-dropdown hidden">
+                            <div class="dropdown-header">
+                                <div class="dropdown-name" id="dropdown-user-name">User Name</div>
+                                <div class="dropdown-email" id="dropdown-user-email">username</div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" id="profile-link" class="dropdown-item">Quản lý tài khoản</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" id="logout-link" class="dropdown-item logout">Đăng xuất</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Toast Notification Container -->
+        <div id="toast-container"></div>
+
+        <!-- MÀN HÌNH ĐĂNG NHẬP/ĐĂNG KÝ -->
+        <div id="auth-screen" class="screen">
+            <div class="auth-container">
+                
+                <!-- FORM ĐĂNG NHẬP -->
+                <div id="login-form-container" class="auth-form-container">
+                    <h2>Đăng nhập</h2>
+                    <form id="login-form">
+                        <label for="login-username">Tên đăng nhập:</label>
+                        <input type="text" id="login-username" required autocomplete="username" placeholder="Nhập tên đăng nhập">
+                        
+                        <label for="login-password">Mật khẩu:</label>
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="Nhập mật khẩu">
+                        
+                        <button type="submit" class="btn btn-primary full-width">Đăng nhập</button>
+                    </form>
+                    <p class="auth-switch">
+                        Chưa có tài khoản? <a href="#" id="show-register">Đăng ký ngay</a>
+                    </p>
+                </div>
+                
+                <!-- FORM ĐĂNG KÝ -->
+                <div id="register-form-container" class="auth-form-container hidden">
+                    <h2>Đăng ký tài khoản</h2>
+                    <form id="register-form">
+                        <label for="register-fullname">Họ và tên:</label>
+                        <input type="text" id="register-fullname" placeholder="Nhập họ và tên">
+                        
+                        <label for="register-username">Tên đăng nhập:</label>
+                        <input type="text" id="register-username" required autocomplete="username" placeholder="Ít nhất 3 ký tự">
+                        
+                        <label for="register-password">Mật khẩu:</label>
+                        <input type="password" id="register-password" required autocomplete="new-password" placeholder="Ít nhất 6 ký tự">
+                        
+                        <button type="submit" class="btn btn-primary full-width">Đăng ký</button>
+                    </form>
+                    <p class="auth-switch">
+                        Đã có tài khoản? <a href="#" id="show-login">Đăng nhập</a>
+                    </p>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- APP BODY - SIDEBAR + MAIN CONTENT -->
+        <div class="app-body">
+            
+            <!-- SIDEBAR BÊN TRÁI -->
+            <aside class="sidebar">
+                
+                <!-- Navigation -->
+                <div class="sidebar-section">
+                    <h3>Menu</h3>
+                    <ul class="sidebar-nav">
+                        <li><a href="#" class="nav-home active" data-screen="home">Thư viện</a></li>
+                        <li><a href="#" class="nav-create btn-create" id="sidebar-create">+ Tạo bộ mới</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Daily Goal Widget -->
+                <div class="sidebar-section">
+                    <h3>Mục tiêu hôm nay</h3>
+                    <div class="daily-goal-widget">
+                        <div class="goal-header">
+                            <span id="goal-status-icon">
+                                <i data-lucide="target"></i>
+                            </span>
+                            <span id="goal-progress-text" class="goal-text">0/20</span>
+                        </div>
+                        <div class="goal-progress-bar">
+                            <div id="goal-bar-fill" class="goal-bar-fill"></div>
+                        </div>
+                        <button id="set-goal-btn" class="btn btn-sm" onclick="openGoalSettings()">
+                            <i data-lucide="settings"></i> Đặt mục tiêu
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Thống kê -->
+                <div class="sidebar-section">
+                    <h3>Thống kê</h3>
+                    <div class="sidebar-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Tổng bộ thẻ</span>
+                            <span class="stat-value" id="total-sets">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Tổng số thẻ</span>
+                            <span class="stat-value" id="total-cards">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+            </aside>
+            
+            <!-- MAIN CONTENT -->
+            <main class="main-content">
+
+        <div id="home-screen" class="screen active">
+            <div class="container">
+                <div class="home-header">
+                    <h2>Các bộ flashcard của bạn</h2>
+                    
+                    <!-- Nút tạo bộ flashcard mới -->
+                    <button id="create-set-btn" class="btn btn-primary btn-create">
+                        <i data-lucide="plus"></i> Tạo bộ thẻ mới
+                    </button>
+                </div>
+                
+                <!-- Toolbar: Sort & Filter -->
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <!-- Sort -->
+                        <div class="sort-control">
+                            <label for="sort-select">
+                                <i data-lucide="arrow-up-down"></i> Sắp xếp:
+                            </label>
+                            <select id="sort-select" class="select-control">
+                                <option value="newest">Mới nhất</option>
+                                <option value="recent">Sửa gần đây</option>
+                                <option value="alpha">A → Z</option>
+                                <option value="mostcards">Nhiều thẻ nhất</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="toolbar-right">
+                        <!-- Filter Buttons -->
+                        <div class="filter-controls">
+                            <button class="filter-btn" id="filter-all" data-filter="all">
+                                <i data-lucide="layers"></i> Tất cả
+                            </button>
+                            <button class="filter-btn" id="filter-studying" data-filter="studying">
+                                <i data-lucide="play"></i> Đang học
+                            </button>
+                            <button class="filter-btn" id="filter-notstudy" data-filter="notstudy">
+                                <i data-lucide="circle"></i> Chưa học
+                            </button>
+                            <button class="filter-btn" id="filter-public" data-filter="public">
+                                <i data-lucide="globe"></i> Công khai
+                            </button>
+                            <button class="filter-btn" id="filter-private" data-filter="private">
+                                <i data-lucide="lock"></i> Riêng tư
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Danh sách các bộ thẻ -->
+                <div id="sets-container" class="sets-grid">
+                    <!-- Các bộ thẻ sẽ được thêm động bằng JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH DECK DETAIL -->
+        <div id="deck-detail-screen" class="screen">
+            <div class="container">
+                <!-- Header with back button -->
+                <div class="deck-detail-header">
+                    <button id="back-to-home-from-detail" class="btn btn-secondary">
+                        <i data-lucide="arrow-left"></i> Quay lại
+                    </button>
+                    <div class="deck-info">
+                        <h2 id="deck-detail-title">Tên bộ thẻ</h2>
+                        <p id="deck-detail-description">Mô tả bộ thẻ</p>
+                    </div>
+                    <div class="deck-actions-header">
+                        <button id="deck-settings-btn" class="btn btn-secondary" title="Cài đặt">
+                            <i data-lucide="settings"></i>
+                        </button>
+                        <button id="deck-import-btn" class="btn btn-secondary" title="Import">
+                            <i data-lucide="upload"></i> Import
+                        </button>
+                        <button id="deck-export-btn" class="btn btn-secondary" title="Export">
+                            <i data-lucide="download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Toolbar: Search & Actions -->
+                <div class="deck-toolbar">
+                    <div class="deck-search">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="deck-search-box" placeholder="Tìm kiếm trong bộ thẻ...">
+                    </div>
+                    <div class="deck-toolbar-actions">
+                        <button id="add-card-btn" class="btn btn-primary">
+                            <i data-lucide="plus"></i> Thêm thẻ
+                        </button>
+                        <button id="bulk-edit-btn" class="btn btn-secondary" title="Chỉnh sửa hàng loạt">
+                            <i data-lucide="edit-3"></i> Bulk Edit
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cards List -->
+                <div id="cards-list" class="cards-list">
+                    <!-- Cards will be rendered here dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH HỌC (FLASHCARD MODE) -->
+        <div id="study-screen" class="screen">
+            <div class="container">
+                <div class="study-header-top">
+                    <button id="back-to-home" class="btn btn-secondary">
+                        <i data-lucide="arrow-left"></i> Quay lại
+                    </button>
+                    <div class="study-header-right">
+                        <span id="mastery-progress" class="mastery-badge">✓ 0 | ✗ 0 / 0</span>
+                        <button id="star-btn" class="btn btn-icon star-btn" title="Đánh dấu sao">
+                            <i data-lucide="star"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <h2 id="study-title">Đang học...</h2>
+                
+                <!-- Flashcard -->
+                <div id="flashcard" class="flashcard">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">
+                            <p id="card-term">Thuật ngữ</p>
+                        </div>
+                        <div class="flashcard-back">
+                            <p id="card-definition">Định nghĩa</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Điều khiển -->
+                <div class="controls">
+                    <button id="prev-card" class="btn btn-action"><i data-lucide="chevron-left"></i> Trước</button>
+                    <span id="card-progress">1 / 10</span>
+                    <button id="next-card" class="btn btn-action">Sau <i data-lucide="chevron-right"></i></button>
+                    <button id="shuffle-cards" class="btn btn-action" title="Trộn thẻ"><i data-lucide="shuffle"></i></button>
+                </div>
+                
+                <!-- Mastery Controls (NEW) -->
+                <div class="mastery-controls">
+                    <button id="dont-know-btn" class="btn btn-danger">
+                        <i data-lucide="x-circle"></i> Chưa thuộc
+                    </button>
+                    <button id="know-btn" class="btn btn-success">
+                        <i data-lucide="check-circle"></i> Đã thuộc
+                    </button>
+                </div>
+                
+                <div class="study-actions">
+                    <button id="flip-card" class="btn btn-action"><i data-lucide="rotate-ccw"></i> Lật thẻ</button>
+                    <button id="start-quiz" class="btn btn-action"><i data-lucide="file-question"></i> Làm Quiz</button>
+                    <button id="start-match" class="btn btn-action"><i data-lucide="puzzle"></i> Ghép thẻ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH QUIZ -->
+        <div id="quiz-screen" class="screen">
+            <div class="container">
+                <button id="back-to-study" class="btn btn-secondary">Quay lại học</button>
+                
+                <h2>Quiz Mode</h2>
+                
+                <!-- Câu hỏi -->
+                <div id="quiz-container">
+                    <div class="quiz-question">
+                        <h3 id="question-text">Câu hỏi đang tải...</h3>
+                        <p id="question-progress">Câu 1/10</p>
+                    </div>
+                    
+                    <!-- Các đáp án -->
+                    <div id="answers-container" class="answers-grid">
+                        <!-- Đáp án sẽ được thêm bằng JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Kết quả -->
+                <div id="quiz-result" class="quiz-result hidden">
+                    <h3>Hoàn thành!</h3>
+                    <p id="score-text">Điểm: 0/10</p>
+                    <button id="retry-quiz" class="btn btn-primary">Làm lại</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MÀN HÌNH GHÉP THẺ (MATCHING GAME) -->
+        <div id="match-screen" class="screen">
+            <div class="container">
+                <button id="back-from-match" class="btn btn-secondary">Quay lại học</button>
+                
+                <div class="match-header">
+                    <h2>Ghép thẻ</h2>
+                    <div class="match-stats">
+                        <span id="match-progress">0/0</span>
+                        <span id="match-timer">00:00</span>
+                    </div>
+                </div>
+                
+                <!-- Grid chứa các thẻ -->
+                <div id="match-grid" class="match-grid">
+                    <!-- Các thẻ sẽ được thêm bằng JavaScript -->
+                </div>
+                
+                <!-- Kết quả -->
+                <div id="match-result" class="match-result hidden">
+                    <h3>Hoàn thành!</h3>
+                    <p id="match-time-result">Thời gian: 00:00</p>
+                    <button id="retry-match" class="btn btn-primary">Chơi lại</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MÀN HÌNH QUẢN LÝ TÀI KHOẢN -->
+        <div id="profile-screen" class="screen">
+            <div class="container">
+                <button id="back-from-profile" class="btn btn-secondary">Quay lại</button>
+                
+                <h2>Quản lý tài khoản</h2>
+                
+                <div class="profile-container">
+                    <!-- Avatar Section -->
+                    <div class="profile-section avatar-section">
+                        <h3>Đổi Avatar</h3>
+                        <div class="current-avatar-display">
+                            <div id="current-avatar-preview" class="avatar-preview">U</div>
+                            <p>Avatar hiện tại</p>
+                        </div>
+                        <div class="avatar-options">
+                            <div class="avatar-option" data-avatar="😊">😊</div>
+                            <div class="avatar-option" data-avatar="😎">😎</div>
+                            <div class="avatar-option" data-avatar="🤓">🤓</div>
+                            <div class="avatar-option" data-avatar="🦊">🦊</div>
+                            <div class="avatar-option" data-avatar="🐱">🐱</div>
+                            <div class="avatar-option" data-avatar="🐶">🐶</div>
+                            <div class="avatar-option" data-avatar="🦄">🦄</div>
+                            <div class="avatar-option" data-avatar="🐼">🐼</div>
+                        </div>
+                        <div class="avatar-upload">
+                            <label for="avatar-file" class="btn btn-secondary">Tải ảnh từ máy</label>
+                            <input type="file" id="avatar-file" accept="image/*" hidden>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-section">
+                        <h3>Thông tin cá nhân</h3>
+                        <form id="profile-form">
+                            <label for="profile-fullname">Họ và tên:</label>
+                            <input type="text" id="profile-fullname" placeholder="Nhập họ và tên">
+                            
+                            <label for="profile-username">Tên đăng nhập:</label>
+                            <input type="text" id="profile-username" disabled placeholder="Username (không thể đổi)">
+                            
+                            <button type="submit" class="btn btn-primary">Cập nhật thông tin</button>
+                        </form>
+                    </div>
+                    
+                    <div class="profile-section">
+                        <h3>Đổi mật khẩu</h3>
+                        <form id="password-form">
+                            <label for="current-password">Mật khẩu hiện tại:</label>
+                            <input type="password" id="current-password" placeholder="Nhập mật khẩu hiện tại">
+                            
+                            <label for="new-password">Mật khẩu mới:</label>
+                            <input type="password" id="new-password" placeholder="Ít nhất 6 ký tự">
+                            
+                            <label for="confirm-password">Xác nhận mật khẩu mới:</label>
+                            <input type="password" id="confirm-password" placeholder="Nhập lại mật khẩu mới">
+                            
+                            <button type="submit" class="btn btn-primary">Đổi mật khẩu</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        </main> <!-- Close main-content -->
+        </div> <!-- Close app-body -->
+        
+        <!-- Dark Mode Toggle -->
+        <button id="dark-mode-toggle" class="dark-mode-toggle" title="Bật/tắt chế độ tối">
+            <span class="toggle-icon">Dark</span>
+        </button>
+
+
+    <!-- Modal tạo/sửa bộ thẻ -->
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modal-title">Tạo bộ thẻ mới</h2>
+            
+            <form id="set-form">
+                <label for="set-name">Tên bộ thẻ:</label>
+                <input type="text" id="set-name" required placeholder="Ví dụ: Từ vựng tiếng Anh">
+                
+                <label for="set-description">Mô tả:</label>
+                <textarea id="set-description" placeholder="Mô tả ngắn về bộ thẻ"></textarea>
+                
+                <h3>Thẻ flashcard</h3>
+                <div id="cards-editor">
+                    <!-- Cards sẽ được thêm động -->
+                </div>
+                
+                <button type="button" id="add-card-btn" class="btn btn-secondary">Thêm thẻ</button>
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                    <button type="button" class="btn btn-secondary close">Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Edit Modal -->
+    <div id="bulk-edit-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="document.getElementById('bulk-edit-modal').classList.add('hidden')">&times;</span>
+            <h2>Chỉnh sửa hàng loạt</h2>
+            
+            <p class="modal-hint">
+                Mỗi dòng là một thẻ, định dạng: <strong>Thuật ngữ | Định nghĩa</strong>
+            </p>
+            
+            <textarea id="bulk-edit-textarea" class="bulk-edit-area" 
+                placeholder="Hello | Xin chào&#10;Goodbye | Tạm biệt&#10;Thank you | Cảm ơn"></textarea>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-primary" onclick="saveBulkEdit()">Lưu tất cả</button>
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('bulk-edit-modal').classList.add('hidden')">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="document.getElementById('settings-modal').classList.add('hidden')">&times;</span>
+            <h2>Cài đặt bộ thẻ</h2>
+            
+            <div class="settings-section">
+                <h3>Hiển thị</h3>
+                
+                <label class="setting-item">
+                    <input type="checkbox" id="setting-shuffle">
+                    <span>Trộn thẻ khi học</span>
+                </label>
+                
+                <label class="setting-item">
+                    <input type="checkbox" id="setting-reverse">
+                    <span>Đảo mặt (Definition → Term)</span>
+                </label>
+            </div>
+            
+            <div class="settings-section">
+                <h3>Ngôn ngữ</h3>
+                
+                <label for="setting-term-lang">Ngôn ngữ của Term:</label>
+                <select id="setting-term-lang" class="select-control">
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="en">English</option>
+                    <option value="ja">日本語</option>
+                    <option value="ko">한국어</option>
+                    <option value="zh">中文</option>
+                </select>
+                
+                <label for="setting-def-lang">Ngôn ngữ của Definition:</label>
+                <select id="setting-def-lang" class="select-control">
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="en">English</option>
+                    <option value="ja">日本語</option>
+                    <option value="ko">한국어</option>
+                    <option value="zh">中文</option>
+                </select>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-primary" onclick="saveSettings()">Lưu cài đặt</button>
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('settings-modal').classList.add('hidden')">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Link JavaScript -->
+    <script src="js/darkmode.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/streak.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/deck-detail.js"></script>
+    <script src="js/flashcard.js"></script>
+    <script src="js/quiz.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/match.js"></script>
+    
+    <!-- Initialize Lucide Icons -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
