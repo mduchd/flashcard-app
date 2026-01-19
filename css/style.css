@@ -71,6 +71,26 @@ body {
     flex-direction: column;
 }
 
+/* Screen management */
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+/* Auth screen is fullscreen */
+#auth-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--bg-primary);
+    z-index: 100;
+}
+
 .app-body {
     display: flex;
     flex: 1;
@@ -78,6 +98,11 @@ body {
     width: 100%;
     margin: 0 auto;
     gap: 0;
+}
+
+/* Hide app-body when on edit-set screen */
+#app[data-current-screen="edit-set"] .app-body {
+    display: none;
 }
 
 /* Sidebar bên trái */
@@ -251,11 +276,18 @@ body.dark-mode .sidebar-nav a.active {
     text-transform: uppercase;
 }
 
+/* Header Center - Search + Theme Toggle */
+.header-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
 /* Header Search */
 .header-search {
-    flex: 1;
-    max-width: 600px;
-    margin: 0 24px;
+    flex: 0 1 500px;
     position: relative;
 }
 
@@ -1088,14 +1120,24 @@ body.dark-mode .btn-action:hover {
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     color: var(--text-primary);
+    vertical-align: middle;
+    line-height: 1;
 }
 
-.action-btn svg {
+/* Icon-only buttons (no text content) */
+.action-btn:not(.action-learn):not(.action-continue) {
+    padding: 10px;
+    min-width: 40px;
+}
+
+.action-btn i {
     width: 16px;
     height: 16px;
     stroke-width: 2;
+    flex-shrink: 0;
 }
 
 .action-btn:hover {
@@ -1267,8 +1309,10 @@ body.dark-mode .btn-action:hover {
     height: 100%;
     backface-visibility: hidden;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 16px;
     border-radius: 8px;
     padding: 48px;
     box-shadow: var(--shadow-md);
@@ -1327,6 +1371,30 @@ body.dark-mode .btn-action:hover {
 #shuffle-cards {
     margin: 8px;
     min-width: 140px;
+}
+
+/* Mastery Controls */
+.mastery-controls {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.mastery-controls .btn {
+    min-width: 160px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Study Actions */
+.study-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
 }
 
 /* ===== 10. QUIZ SCREEN ===== */
@@ -1688,75 +1756,56 @@ body.dark-mode .btn-action:hover {
     cursor: pointer;
 }
 
-/* ===== 11. MODAL ===== */
-.modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 1000;
+/* ===== 11. EDIT SCREEN (TẠO/SỬA BỘ THẺ) ===== */
+#edit-set-screen {
+    min-height: calc(100vh - 80px);
+    background: var(--bg-primary);
+    padding: 40px 20px;
 }
 
-.modal.show {
+#edit-set-screen .container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.edit-header {
     display: flex;
     align-items: center;
-    justify-content: center;
-    animation: fadeIn 0.2s ease;
+    gap: 24px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--border-color);
 }
 
-.modal-content {
-    background: var(--bg-secondary);
-    padding: 32px;
-    border-radius: 8px;
-    max-width: 600px;
-    width: 90%;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: var(--shadow-lg);
-    position: relative;
-    transition: background-color 0.3s ease;
-}
-
-.modal-content .close {
-    position: absolute;
-    top: 16px;
-    right: 20px;
+.edit-header h2 {
     font-size: 1.75rem;
-    cursor: pointer;
-    color: var(--text-secondary);
-    transition: color 0.2s;
-    font-weight: 300;
-}
-
-.modal-content .close:hover {
-    color: var(--text-primary);
-}
-
-.modal-content h2 {
-    font-size: 1.5rem;
     font-weight: 700;
     color: var(--text-primary);
+    margin: 0;
+}
+
+.edit-form {
+    max-width: 900px;
+}
+
+.form-section {
+    background: var(--bg-secondary);
+    padding: 24px;
+    border-radius: 12px;
     margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
 }
 
-.modal-content form {
-    margin-top: 0;
-}
-
-.modal-content label {
+.form-section label {
     display: block;
-    margin-top: 16px;
     margin-bottom: 8px;
     font-weight: 600;
     color: var(--text-primary);
     font-size: 0.95rem;
 }
 
-.modal-content input,
-.modal-content textarea {
+.form-section input,
+.form-section textarea {
     width: 100%;
     padding: 12px 16px;
     border: 2px solid var(--border-color-light);
@@ -1764,80 +1813,234 @@ body.dark-mode .btn-action:hover {
     font-size: 1rem;
     transition: border-color 0.2s;
     font-family: inherit;
-    background: var(--bg-secondary);
+    background: var(--bg-primary);
     color: var(--text-primary);
+    margin-bottom: 16px;
+    resize: none; /* Không cho phép kéo thay đổi kích thước */
 }
 
-.modal-content input:focus,
-.modal-content textarea:focus {
+.form-section input:last-child,
+.form-section textarea:last-child {
+    margin-bottom: 0;
+}
+
+.form-section input:focus,
+.form-section textarea:focus {
     outline: none;
     border-color: var(--accent-color);
 }
 
-.modal-content textarea {
-    min-height: 80px;
-    resize: vertical;
-}
-
-.modal-content input::placeholder,
-.modal-content textarea::placeholder {
+.form-section input::placeholder,
+.form-section textarea::placeholder {
     color: var(--text-tertiary);
     opacity: 0.7;
 }
 
-.modal-content h3 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-top: 24px;
+.cards-section {
+    margin-bottom: 24px;
+}
+
+.cards-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 16px;
 }
 
-#cards-editor {
-    margin-top: 0;
+.cards-section-header h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.cards-editor-grid {
+    display: grid;
+    gap: 16px;
 }
 
 .card-editor-item {
-    background: var(--bg-tertiary);
-    padding: 16px;
-    border-radius: 8px;
-    margin-bottom: 12px;
-    transition: background-color 0.3s ease;
+    background: var(--bg-secondary);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 16px;
+    align-items: start;
+    position: relative;
+}
+
+.card-editor-item:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* Số thứ tự */
+.card-number {
+    width: 40px;
+    height: 40px;
+    background: var(--accent-color);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+/* Card inputs container */
+.card-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
 }
 
 .card-editor-item input {
-    margin-bottom: 12px;
-    background: var(--bg-secondary);
+    padding: 12px 16px;
+    border: 2px solid var(--border-color-light);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+    font-family: inherit;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    width: 100%;
 }
 
-.card-editor-item .remove-card {
-    background: transparent;
-    color: #ff6b6b;
-    border: 1px solid #ff6b6b;
-    padding: 6px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 600;
-    float: right;
+.card-editor-item input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+.card-editor-item input::placeholder {
+    color: var(--text-tertiary);
+    opacity: 0.7;
+}
+
+/* Image preview - ô vuông nhỏ */
+.card-image-preview {
+    width: 100px;
+    height: 100px;
+    border: 2px dashed var(--border-color-light);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--bg-tertiary);
     transition: all 0.2s ease;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
-.card-editor-item .remove-card:hover {
+.card-image-preview:hover {
+    border-color: var(--accent-color);
+}
+
+.card-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.card-image-preview .no-image-icon {
+    color: var(--text-tertiary);
+    width: 32px;
+    height: 32px;
+    stroke-width: 1.5;
+    opacity: 0.3;
+}
+
+.card-image-preview.has-image {
+    border-style: solid;
+    border-color: var(--accent-color);
+}
+
+/* Card actions */
+.card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn-upload-image,
+.card-editor-item .remove-card-btn {
+    background: transparent;
+    border: 2px solid var(--border-color-light);
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+}
+
+.btn-upload-image:hover {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
+}
+
+.card-editor-item .remove-card-btn {
+    border-color: #ff6b6b;
+    color: #ff6b6b;
+}
+
+.card-editor-item .remove-card-btn:hover {
     background: #ff6b6b;
     color: white;
 }
 
-#add-card-btn {
-    width: 100%;
-    margin-top: 12px;
+.btn-upload-image i,
+.card-editor-item .remove-card-btn i {
+    width: 20px;
+    height: 20px;
 }
 
-.modal-actions {
+/* Card image trong flashcard study mode */
+.card-image {
+    max-width: 100%;
+    max-height: 150px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    object-fit: contain;
+}
+
+.form-actions {
     display: flex;
-    gap: 12px;
-    margin-top: 24px;
-    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 32px;
+    padding: 24px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-large {
+    flex: 1;
+    padding: 16px 32px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-large i {
+    width: 20px;
+    height: 20px;
 }
 
 /* ===== 12. UTILITY CLASSES ===== */
@@ -1949,45 +2152,6 @@ body.dark-mode .btn-action:hover {
 
 ::-webkit-scrollbar-thumb:hover {
     background: #bfc5d9;
-}
-
-/* ===== 15. DARK MODE TOGGLE ===== */
-.dark-mode-toggle {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    padding: 12px 20px;
-    border-radius: 24px;
-    background: var(--accent-color);
-    border: none;
-    cursor: pointer;
-    box-shadow: var(--shadow-lg);
-    z-index: 999;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-
-.dark-mode-toggle:hover {
-    transform: scale(1.05);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-}
-
-.dark-mode-toggle .toggle-icon {
-    transition: all 0.3s ease;
-}
-
-.dark-mode-toggle:active {
-    transform: scale(0.95);
-}
-
-body.dark-mode .dark-mode-toggle {
-    background: #fbbf24;
-    color: #1a1d2e;
 }
 
 /* ===== 16. TOAST NOTIFICATIONS ===== */
@@ -2290,53 +2454,12 @@ body.dark-mode .dark-mode-toggle {
 /* Set Actions */
 .set-actions {
     display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.action-btn {
-    flex: 1;
-    min-width: 40px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 2px solid var(--border-color-light);
-    background: var(--bg-primary);
-    color: var(--text-secondary);
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
 }
 
-.action-btn i {
-    width: 16px;
-    height: 16px;
-}
-
-.action-btn:hover {
-    border-color: var(--accent-color);
-    background: var(--bg-tertiary);
-    color: var(--text-primary);
-    transform: translateY(-1px);
-}
-
-.action-learn {
-    flex: 2;
-    background: var(--accent-color);
-    border-color: var(--accent-color);
-    color: white;
-    font-weight: 700;
-}
-
-.action-learn:hover {
-    background: #3344dd;
-    border-color: #3344dd;
-    color: white;
-}
+/* .action-btn rules are defined earlier in the file at line ~1113 */
 
 .action-continue {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
@@ -3093,5 +3216,102 @@ body.dark-mode .goal-progress-bar {
 body.dark-mode .goal-bar-fill {
     box-shadow: 0 0 8px rgba(66, 85, 255, 0.6),
                 0 1px 3px rgba(66, 85, 255, 0.4);
+}
+
+/* ===== 24. HEADER SEARCH & DARK MODE TOGGLE ===== */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--bg-tertiary);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    min-width: 250px;
+    transition: all 0.3s ease;
+}
+
+.search-box:focus-within {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(66, 85, 255, 0.1);
+}
+
+.search-box i {
+    width: 18px;
+    height: 18px;
+    color: var(--text-tertiary);
+}
+
+.search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.search-box input::placeholder {
+    color: var(--text-tertiary);
+}
+
+.btn-icon-round {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.btn-icon-round i {
+    width: 20px;
+    height: 20px;
+}
+
+.btn-icon-round:hover {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
+    transform: rotate(180deg) scale(1.05);
+}
+
+.btn-icon-round:active {
+    transform: rotate(180deg) scale(0.95);
+}
+
+/* Home Header Responsive */
+@media (max-width: 768px) {
+    .home-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+    
+    .header-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .search-box {
+        min-width: 100%;
+    }
+    
+    .btn-create {
+        width: 100%;
+    }
 }
 

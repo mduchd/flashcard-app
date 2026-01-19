@@ -346,6 +346,12 @@ function showScreen(screenName) {
         currentScreen = screenName;
         console.log('Đã chuyển sang màn hình:', screenName);
     }
+    
+    // Set data attribute cho #app để CSS có thể control hiển thị
+    const appElement = document.getElementById('app');
+    if (appElement) {
+        appElement.setAttribute('data-current-screen', screenName);
+    }
 }
 
 // ===== 5. XÓA BỘ FLASHCARD =====
@@ -393,11 +399,12 @@ function editSet(setId) {
     const set = allSets.find(s => s.id === setId);
     if (!set) return;
     
-    // Mở modal và điền thông tin
-    openModal();
+    // Mở màn hình edit và điền thông tin
+    openEditScreen();
     
     document.getElementById('set-name').value = set.name;
     document.getElementById('set-description').value = set.description;
+    document.getElementById('edit-title').textContent = 'Chỉnh sửa bộ thẻ';
     
     // Xóa các card editor cũ
     const container = document.getElementById('cards-editor');
@@ -405,24 +412,11 @@ function editSet(setId) {
     
     // Thêm các thẻ hiện có
     set.cards.forEach(card => {
-        const cardEditor = document.createElement('div');
-        cardEditor.className = 'card-editor-item';
-        cardEditor.innerHTML = `
-            <input type="text" class="card-term" placeholder="Thuật ngữ" value="${card.term}">
-            <input type="text" class="card-definition" placeholder="Định nghĩa" value="${card.definition}">
-            <button type="button" class="remove-card-btn">✕</button>
-        `;
-        container.appendChild(cardEditor);
-        
-        // Remove button
-        cardEditor.querySelector('.remove-card-btn').addEventListener('click', function() {
-            cardEditor.remove();
-        });
+        addCardEditor(card.term, card.definition, card.imageUrl || '');
     });
     
-    // Đổi nút Save thành Update
-    const modal = document.getElementById('set-modal');
-    modal.dataset.editId = setId;
+    // Đánh dấu đang edit
+    document.getElementById('set-form').dataset.editId = setId;
     
     showToast('Đang sửa bộ thẻ...', 'info');
 }
@@ -484,7 +478,7 @@ function attachEventListeners() {
     const createBtn = document.getElementById('create-set-btn');
     if (createBtn) {
         createBtn.addEventListener('click', function() {
-            openModal();
+            openEditScreen();
         });
     }
     
@@ -509,7 +503,23 @@ function attachEventListeners() {
     if (sidebarCreate) {
         sidebarCreate.addEventListener('click', function(e) {
             e.preventDefault();
-            openModal();
+            openEditScreen();
+        });
+    }
+    
+    // Back from edit screen
+    const backFromEdit = document.getElementById('back-from-edit');
+    if (backFromEdit) {
+        backFromEdit.addEventListener('click', function() {
+            closeEditScreen();
+        });
+    }
+    
+    // Cancel edit button
+    const cancelEdit = document.getElementById('cancel-edit');
+    if (cancelEdit) {
+        cancelEdit.addEventListener('click', function() {
+            closeEditScreen();
         });
     }
     
@@ -551,6 +561,14 @@ function attachEventListeners() {
             renderSets();
         });
     });
+    
+    // Search box in navbar
+    const searchInput = document.getElementById('search-box');
+    if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            filterSets(e.target.value);
+        });
+    }
     
     console.log('Đã gắn sự kiện cho buttons');
 }
@@ -602,30 +620,44 @@ function filterSets(query) {
     }
 }
 
-// ===== 7. HIỂN thị MODAL TẠO/SỬA BỘ THẺ =====
-function openModal() {
-    const modal = document.getElementById('modal');
-    if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('show');
+// ===== 7. HIỂN THỊ MÀN HÌNH TẠO/SỬA BỘ THẺ =====
+function openEditScreen() {
+    showScreen('edit-set');
+    resetEditForm();
+    
+    // Dùng setTimeout để đảm bảo DOM đã update xong
+    setTimeout(() => {
+        // Gắn event listener cho nút "Thêm thẻ"
+        const addCardBtn = document.getElementById('add-card-btn');
+        if (addCardBtn) {
+            addCardBtn.onclick = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                addCardEditor();
+                console.log('Đã thêm thẻ mới');
+            };
+            console.log('Đã gắn event cho nút Thêm thẻ');
+        } else {
+            console.error('Không tìm thấy nút add-card-btn');
+        }
         
-        // Reset form
-        resetModalForm();
-    }
+        // Initialize Lucide icons for new screen
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    }, 100);
 }
 
-function closeModal() {
-    const modal = document.getElementById('modal');
-    if (modal) {
-        modal.classList.remove('show');
-        modal.classList.add('hidden');
-    }
+function closeEditScreen() {
+    showScreen('home');
 }
 
-function resetModalForm() {
+function resetEditForm() {
     document.getElementById('set-name').value = '';
     document.getElementById('set-description').value = '';
     document.getElementById('cards-editor').innerHTML = '';
+    document.getElementById('edit-title').textContent = 'Tạo bộ thẻ mới';
+    document.getElementById('set-form').dataset.editId = '';
     
     // Thêm 2 thẻ mẫu
     addCardEditor();
@@ -633,6 +665,88 @@ function resetModalForm() {
 }
 
 // ===== 8. HELPER FUNCTIONS =====
+
+// Thêm card editor vào form
+function addCardEditor(termValue = '', definitionValue = '', imageUrl = '') {
+    const container = document.getElementById('cards-editor');
+    if (!container) return;
+    
+    // Tính số thứ tự
+    const cardNumber = container.children.length + 1;
+    
+    const cardEditor = document.createElement('div');
+    cardEditor.className = 'card-editor-item';
+    cardEditor.innerHTML = `
+        <div class="card-number">${cardNumber}</div>
+        <div class="card-inputs">
+            <input type="text" class="card-term" placeholder="Thuật ngữ (Term)" value="${termValue}" required>
+            <input type="text" class="card-definition" placeholder="Định nghĩa (Definition)" value="${definitionValue}" required>
+        </div>
+        <div class="card-image-preview ${imageUrl ? 'has-image' : ''}">
+            ${imageUrl ? `<img src="${imageUrl}" alt="Card image">` : '<i data-lucide="image" class="no-image-icon"></i>'}
+            <input type="file" class="image-upload-input" accept="image/*" style="display: none;">
+        </div>
+        <div class="card-actions">
+            <button type="button" class="btn-upload-image" title="Thêm ảnh">
+                <i data-lucide="image"></i>
+            </button>
+            <button type="button" class="remove-card-btn" title="Xóa thẻ">
+                <i data-lucide="trash-2"></i>
+            </button>
+        </div>
+    `;
+    
+    // Nút xóa thẻ
+    const removeBtn = cardEditor.querySelector('.remove-card-btn');
+    removeBtn.addEventListener('click', function() {
+        cardEditor.remove();
+        updateCardNumbers();
+    });
+    
+    // Nút upload ảnh
+    const uploadBtn = cardEditor.querySelector('.btn-upload-image');
+    const fileInput = cardEditor.querySelector('.image-upload-input');
+    const imagePreview = cardEditor.querySelector('.card-image-preview');
+    
+    uploadBtn.addEventListener('click', function() {
+        fileInput.click();
+    });
+    
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const imgUrl = event.target.result;
+                imagePreview.innerHTML = `<img src="${imgUrl}" alt="Card image">`;
+                imagePreview.classList.add('has-image');
+                showToast('Đã thêm ảnh!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    container.appendChild(cardEditor);
+    
+    // Initialize Lucide icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+}
+
+// Cập nhật số thứ tự của các thẻ
+function updateCardNumbers() {
+    const container = document.getElementById('cards-editor');
+    if (!container) return;
+    
+    const cards = container.querySelectorAll('.card-editor-item');
+    cards.forEach((card, index) => {
+        const numberEl = card.querySelector('.card-number');
+        if (numberEl) {
+            numberEl.textContent = index + 1;
+        }
+    });
+}
 
 // Tạo ID ngẫu nhiên cho set mới
 function generateId() {

@@ -26,10 +26,18 @@
                 <div class="header-left">
                     <h1 id="logo-link" style="cursor: pointer;">FlipLab</h1>
                 </div>
-                <div class="header-search">
-                    <i data-lucide="search" class="search-icon"></i>
-                    <input type="text" id="search-box" class="search-input" placeholder="Tìm kiếm bộ thẻ...">
+                
+                <!-- Search + Theme Toggle (Center) -->
+                <div class="header-center">
+                    <div class="header-search">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="search-box" class="search-input" placeholder="Tìm kiếm bộ thẻ...">
+                    </div>
+                    <button id="dark-mode-toggle" class="btn-icon-round" title="Chuyển chế độ tối/sáng">
+                        <i data-lucide="sun" id="theme-icon"></i>
+                    </button>
                 </div>
+                
                 <div class="user-info">
                     <!-- Streak Badge -->
                     <div class="quick-stat-item streak-stat" id="streak-badge">
@@ -285,6 +293,7 @@
                 <div id="flashcard" class="flashcard">
                     <div class="flashcard-inner">
                         <div class="flashcard-front">
+                            <img id="card-image" class="card-image" src="" alt="" style="display: none;">
                             <p id="card-term">Thuật ngữ</p>
                         </div>
                         <div class="flashcard-back">
@@ -440,36 +449,47 @@
         
         </main> <!-- Close main-content -->
         </div> <!-- Close app-body -->
-        
-        <!-- Dark Mode Toggle -->
-        <button id="dark-mode-toggle" class="dark-mode-toggle" title="Bật/tắt chế độ tối">
-            <span class="toggle-icon">Dark</span>
-        </button>
 
 
-    <!-- Modal tạo/sửa bộ thẻ -->
-    <div id="modal" class="modal hidden">
-        <div class="modal-content">
-            <span class="close">&times;</span>
-            <h2 id="modal-title">Tạo bộ thẻ mới</h2>
+    <!-- MÀN HÌNH TẠO/SỬA BỘ THẺ -->
+    <div id="edit-set-screen" class="screen">
+        <div class="container">
+            <div class="edit-header">
+                <button id="back-from-edit" class="btn btn-secondary">
+                    <i data-lucide="arrow-left"></i> Quay lại
+                </button>
+                <h2 id="edit-title">Tạo bộ thẻ mới</h2>
+            </div>
             
-            <form id="set-form">
-                <label for="set-name">Tên bộ thẻ:</label>
-                <input type="text" id="set-name" required placeholder="Ví dụ: Từ vựng tiếng Anh">
-                
-                <label for="set-description">Mô tả:</label>
-                <textarea id="set-description" placeholder="Mô tả ngắn về bộ thẻ"></textarea>
-                
-                <h3>Thẻ flashcard</h3>
-                <div id="cards-editor">
-                    <!-- Cards sẽ được thêm động -->
+            <form id="set-form" class="edit-form">
+                <div class="form-section">
+                    <label for="set-name">Tên bộ thẻ:</label>
+                    <input type="text" id="set-name" required placeholder="Ví dụ: Từ vựng tiếng Anh">
+                    
+                    <label for="set-description">Mô tả:</label>
+                    <textarea id="set-description" placeholder="Mô tả ngắn về bộ thẻ" rows="3"></textarea>
                 </div>
                 
-                <button type="button" id="add-card-btn" class="btn btn-secondary">Thêm thẻ</button>
+                <div class="cards-section">
+                    <div class="cards-section-header">
+                        <h3>Thẻ flashcard</h3>
+                        <button type="button" id="add-card-btn" class="btn btn-primary">
+                            <i data-lucide="plus"></i> Thêm thẻ
+                        </button>
+                    </div>
+                    
+                    <div id="cards-editor" class="cards-editor-grid">
+                        <!-- Cards sẽ được thêm động -->
+                    </div>
+                </div>
                 
-                <div class="modal-actions">
-                    <button type="submit" class="btn btn-primary">Lưu</button>
-                    <button type="button" class="btn btn-secondary close">Hủy</button>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i data-lucide="save"></i> Lưu bộ thẻ
+                    </button>
+                    <button type="button" id="cancel-edit" class="btn btn-secondary btn-large">
+                        <i data-lucide="x"></i> Hủy
+                    </button>
                 </div>
             </form>
         </div>

@@ -25,9 +25,15 @@ function toggleDarkMode() {
 
 // Update toggle button icon
 function updateToggleIcon(isDark) {
-    const icon = document.querySelector('.toggle-icon');
+    const icon = document.getElementById('theme-icon');
     if (icon) {
-        icon.textContent = isDark ? 'Light' : 'Dark';
+        // Change icon between sun (light mode) and moon (dark mode)
+        icon.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+        
+        // Reinitialize lucide icons
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
     }
 }
 

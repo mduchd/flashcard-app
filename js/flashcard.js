@@ -57,6 +57,16 @@ function displayCard(index) {
     document.getElementById('card-term').textContent = card.term;
     document.getElementById('card-definition').textContent = card.definition;
     
+    // Cập nhật ảnh nếu có (hiển thị ở mặt trước, trên thuật ngữ)
+    const cardImage = document.getElementById('card-image');
+    
+    if (card.imageUrl && card.imageUrl.length > 0) {
+        cardImage.src = card.imageUrl;
+        cardImage.style.display = 'block';
+    } else {
+        cardImage.style.display = 'none';
+    }
+    
     // Cập nhật progress
     const progress = document.getElementById('card-progress');
     progress.textContent = `${index + 1} / ${currentSet.cards.length}`;
@@ -249,35 +259,15 @@ function loadCardProgress() {
 }
 
 
-// ===== 5. MODAL - TẠO/SỬA BỘ THẺ =====
+// ===== 5. FORM - TẠO/SỬA BỘ THẺ =====
+// Note: addCardEditor được định nghĩa trong app.js
 
-// Thêm trường nhập thẻ trong modal
-function addCardEditor() {
-    const container = document.getElementById('cards-editor');
-    const cardIndex = container.children.length;
-    
-    const cardEditor = document.createElement('div');
-    cardEditor.className = 'card-editor-item';
-    cardEditor.innerHTML = `
-        <input type="text" class="card-term" placeholder="Thuật ngữ (Term)" required>
-        <input type="text" class="card-definition" placeholder="Định nghĩa (Definition)" required>
-        <button type="button" class="remove-card">Xóa thẻ này</button>
-    `;
-    
-    // Nút xóa thẻ
-    const removeBtn = cardEditor.querySelector('.remove-card');
-    removeBtn.addEventListener('click', function() {
-        cardEditor.remove();
-    });
-    
-    container.appendChild(cardEditor);
-}
-
-// Lưu bộ thẻ từ modal
-function saveSetFromModal() {
+// Lưu bộ thẻ từ form
+function saveSetFromForm() {
     // Lấy dữ liệu từ form
     const name = document.getElementById('set-name').value.trim();
     const description = document.getElementById('set-description').value.trim();
+    const editId = document.getElementById('set-form').dataset.editId;
     
     // Validate
     if (!name) {
@@ -293,8 +283,12 @@ function saveSetFromModal() {
         const term = editor.querySelector('.card-term').value.trim();
         const definition = editor.querySelector('.card-definition').value.trim();
         
+        // Lấy image URL nếu có
+        const imgElement = editor.querySelector('.card-image-preview img');
+        const imageUrl = imgElement ? imgElement.src : '';
+        
         if (term && definition) {
-            cards.push({ term, definition });
+            cards.push({ term, definition, imageUrl });
         }
     });
     
@@ -304,16 +298,30 @@ function saveSetFromModal() {
         return;
     }
     
-    // Tạo bộ thẻ mới
-    const newSet = {
-        id: generateId(),
-        name: name,
-        description: description || 'Không có mô tả',
-        cards: cards
-    };
-    
-    // Thêm vào mảng
-    allSets.push(newSet);
+    if (editId) {
+        // Chế độ chỉnh sửa
+        const setIndex = allSets.findIndex(s => s.id == editId);
+        if (setIndex !== -1) {
+            allSets[setIndex].name = name;
+            allSets[setIndex].description = description || 'Không có mô tả';
+            allSets[setIndex].cards = cards;
+            showToast(`Đã cập nhật bộ "${name}"!`, 'success');
+        }
+    } else {
+        // Tạo bộ thẻ mới
+        const newSet = {
+            id: generateId(),
+            name: name,
+            description: description || 'Không có mô tả',
+            cards: cards,
+            isPublic: false,
+            createdAt: Date.now()
+        };
+        
+        // Thêm vào mảng
+        allSets.push(newSet);
+        showToast(`Đã tạo bộ "${name}" với ${cards.length} thẻ!`, 'success');
+    }
     
     // Lưu vào localStorage
     saveDataToStorage();
@@ -321,11 +329,8 @@ function saveSetFromModal() {
     // Render lại
     renderSets();
     
-    // Đóng modal
-    closeModal();
-    
-    console.log('Đã tạo bộ thẻ mới:', newSet);
-    showToast(`Đã tạo bộ "${name}" với ${cards.length} thẻ!`, 'success');
+    // Đóng edit screen
+    closeEditScreen();
 }
 
 // ===== 6. GẮN SỰ KIỆN =====
@@ -383,23 +388,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (setForm) {
         setForm.addEventListener('submit', function(e) {
             e.preventDefault(); // Ngăn form reload trang
-            saveSetFromModal();
-        });
-    }
-    
-    // Đóng modal
-    const closeButtons = document.querySelectorAll('.close');
-    closeButtons.forEach(btn => {
-        btn.addEventListener('click', closeModal);
-    });
-    
-    // Click bên ngoài modal để đóng
-    const modal = document.getElementById('modal');
-    if (modal) {
-        modal.addEventListener('click', function(e) {
-            if (e.target === modal) {
-                closeModal();
-            }
+            saveSetFromForm();
         });
     }
     
