@@ -377,11 +377,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // Nút "Thêm thẻ" trong modal
-    const addCardBtn = document.getElementById('add-card-btn');
-    if (addCardBtn) {
-        addCardBtn.addEventListener('click', addCardEditor);
-    }
+    // Note: Event cho add-card-btn được gắn trong app.js openEditScreen()
     
     // Submit form
     const setForm = document.getElementById('set-form');

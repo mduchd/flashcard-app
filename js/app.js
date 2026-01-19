@@ -623,29 +623,28 @@ function filterSets(query) {
 // ===== 7. HIỂN THỊ MÀN HÌNH TẠO/SỬA BỘ THẺ =====
 function openEditScreen() {
     showScreen('edit-set');
+    
+    // Gắn event listener cho nút "Thêm thẻ" NGAY LẬP TỨC
+    const addCardBtn = document.getElementById('add-card-btn');
+    if (addCardBtn) {
+        addCardBtn.onclick = function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            addCardEditor();
+            console.log('Đã thêm thẻ mới');
+        };
+        console.log('Đã gắn event cho nút Thêm thẻ');
+    } else {
+        console.error('Không tìm thấy nút add-card-btn');
+    }
+    
+    // Reset form sau khi đã gắn event
     resetEditForm();
     
-    // Dùng setTimeout để đảm bảo DOM đã update xong
-    setTimeout(() => {
-        // Gắn event listener cho nút "Thêm thẻ"
-        const addCardBtn = document.getElementById('add-card-btn');
-        if (addCardBtn) {
-            addCardBtn.onclick = function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                addCardEditor();
-                console.log('Đã thêm thẻ mới');
-            };
-            console.log('Đã gắn event cho nút Thêm thẻ');
-        } else {
-            console.error('Không tìm thấy nút add-card-btn');
-        }
-        
-        // Initialize Lucide icons for new screen
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
-    }, 100);
+    // Initialize Lucide icons for new screen
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
 }
 
 function closeEditScreen() {
@@ -668,8 +667,13 @@ function resetEditForm() {
 
 // Thêm card editor vào form
 function addCardEditor(termValue = '', definitionValue = '', imageUrl = '') {
+    console.log('addCardEditor được gọi');
     const container = document.getElementById('cards-editor');
-    if (!container) return;
+    if (!container) {
+        console.error('KHÔNG TÌM THẤY cards-editor container!');
+        return;
+    }
+    console.log('Tìm thấy container, đang thêm thẻ...');
     
     // Tính số thứ tự
     const cardNumber = container.children.length + 1;

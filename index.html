@@ -450,9 +450,8 @@
         </main> <!-- Close main-content -->
         </div> <!-- Close app-body -->
 
-
-    <!-- MÀN HÌNH TẠO/SỬA BỘ THẺ -->
-    <div id="edit-set-screen" class="screen">
+        <!-- MÀN HÌNH TẠO/SỬA BỘ THẺ -->
+        <div id="edit-set-screen" class="screen">
         <div class="container">
             <div class="edit-header">
                 <button id="back-from-edit" class="btn btn-secondary">
@@ -473,7 +472,7 @@
                 <div class="cards-section">
                     <div class="cards-section-header">
                         <h3>Thẻ flashcard</h3>
-                        <button type="button" id="add-card-btn" class="btn btn-primary">
+                        <button type="button" id="add-card-btn" class="btn btn-primary" onclick="addCardEditor()">
                             <i data-lucide="plus"></i> Thêm thẻ
                         </button>
                     </div>
@@ -561,8 +560,9 @@
                 <button type="button" class="btn btn-primary" onclick="saveSettings()">Lưu cài đặt</button>
                 <button type="button" class="btn btn-secondary" onclick="document.getElementById('settings-modal').classList.add('hidden')">Hủy</button>
             </div>
+            </div>
         </div>
-    </div>
+    </div> <!-- Close #app -->
 
     <!-- Link JavaScript -->
     <script src="js/darkmode.js"></script>
